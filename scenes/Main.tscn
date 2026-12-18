@@ -1,0 +1,56 @@
+[gd_scene format=3 uid="uid://g2vl3cce8a0p"]
+
+[ext_resource type="Texture2D" uid="uid://d168xpyrpg0km" path="res://assets/tileset.png" id="1_0bbpv"]
+[ext_resource type="Script" uid="uid://g1dtnblncto6" path="res://scripts/level.gd" id="1_elqb8"]
+[ext_resource type="Script" uid="uid://cxmh56js4fk2e" path="res://scripts/player.gd" id="2_rvslj"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rarhs"]
+texture = ExtResource("1_0bbpv")
+1:0/0 = 0
+1:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+7:0/0 = 0
+0:0/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_0bbpv"]
+physics_layer_0/collision_layer = 1
+sources/0 = SubResource("TileSetAtlasSource_rarhs")
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rarhs"]
+size = Vector2(14, 14)
+
+[node name="Main" type="Node2D" unique_id=1959485632]
+
+[node name="GameManager" type="Node" parent="." unique_id=1313979270]
+
+[node name="Level" type="TileMapLayer" parent="." unique_id=1699059060]
+tile_set = SubResource("TileSet_0bbpv")
+script = ExtResource("1_elqb8")
+
+[node name="Player" type="CharacterBody2D" parent="." unique_id=1791135384]
+position = Vector2(92, 70)
+script = ExtResource("2_rvslj")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player" unique_id=1750720496]
+shape = SubResource("RectangleShape2D_rarhs")
+
+[node name="Sprite2D" type="Sprite2D" parent="Player" unique_id=2047355630]
+texture = ExtResource("1_0bbpv")
+region_enabled = true
+region_rect = Rect2(112, 0, 16, 16)
+
+[node name="Enemies" type="Node2D" parent="." unique_id=196806723]
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=952672116]
+
+[node name="ScoreLabel" type="Label" parent="UI" unique_id=1128685614]
+offset_right = 40.0
+offset_bottom = 23.0
+
+[node name="LivesLabel" type="Label" parent="UI" unique_id=1043672293]
+offset_right = 40.0
+offset_bottom = 23.0
