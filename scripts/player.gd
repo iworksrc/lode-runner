@@ -47,6 +47,8 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 	_clamp_to_level()
+	
+	print("y: ", global_position.y, " max_y: ", level.GRID_HEIGHT * tile_size - tile_size, " vel: ", velocity.y)
 
 	# Сброс вертикальной скорости при приземлении
 	if is_on_floor() and velocity.y > 0:
@@ -89,13 +91,15 @@ func _on_ladder() -> bool:
 	return _is_ladder_at(_get_feet_tile())
 
 func _clamp_to_level() -> void:
-	var max_x := level.GRID_WIDTH * tile_size - tile_size
-	var max_y := level.GRID_HEIGHT * tile_size - tile_size
-	global_position.x = clamp(global_position.x, 0, max_x)
-	global_position.y = clamp(global_position.y, 0, max_y)
+	var max_x := level.GRID_WIDTH * tile_size - (tile_size * 8)
+	var max_y := level.GRID_HEIGHT * tile_size - (tile_size * 8)
+
 	if global_position.y > max_y:
 		global_position.y = max_y
 		velocity.y = 0
+
+	global_position.x = clamp(global_position.x, 0, max_x)
+	global_position.y = clamp(global_position.y, 0, max_y)
 
 func _check_pit_trap() -> void:
 	# Если игрок стоит в клетке, которая была выкопана и скоро восстановится
