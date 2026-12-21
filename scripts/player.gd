@@ -49,7 +49,8 @@ func _physics_process(delta: float) -> void:
 	_check_gold()
 	_clamp_to_level()
 	
-	#print("y: ", global_position.y, " max_y: ", level.GRID_HEIGHT * tile_size - tile_size, " vel: ", velocity.y)
+	var tile := _get_current_tile()
+	print("tile: ", tile, " type: ", level.get_tile(tile.x, tile.y), " on_ladder: ", _on_ladder())
 
 func _check_gold() -> void:
 	var tile := _get_current_tile()
