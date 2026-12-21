@@ -20,6 +20,7 @@ func collect_gold() -> void:
 	if gold_collected >= gold_total:
 		level_complete.emit()
 
+
 func kill_player() -> void:
 	lives -= 1
 	player_died.emit()

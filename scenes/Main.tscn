@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://d168xpyrpg0km" path="res://assets/tileset.png" id="1_0bbpv"]
 [ext_resource type="Script" uid="uid://g1dtnblncto6" path="res://scripts/level.gd" id="1_elqb8"]
 [ext_resource type="Script" uid="uid://cxmh56js4fk2e" path="res://scripts/player.gd" id="2_rvslj"]
+[ext_resource type="Script" uid="uid://cexjp161usm2r" path="res://scripts/ui.gd" id="4_rarhs"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rarhs"]
 texture = ExtResource("1_0bbpv")
@@ -46,11 +47,16 @@ region_rect = Rect2(112, 0, 16, 16)
 [node name="Enemies" type="Node2D" parent="." unique_id=196806723]
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=952672116]
+script = ExtResource("4_rarhs")
 
 [node name="ScoreLabel" type="Label" parent="UI" unique_id=1128685614]
 offset_right = 40.0
 offset_bottom = 23.0
 
 [node name="LivesLabel" type="Label" parent="UI" unique_id=1043672293]
-offset_right = 40.0
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -40.0
 offset_bottom = 23.0
+grow_horizontal = 0

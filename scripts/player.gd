@@ -46,9 +46,14 @@ func _physics_process(delta: float) -> void:
 		is_climbing = false
 
 	move_and_slide()
+	_check_gold()
 	_clamp_to_level()
 	
-	print("y: ", global_position.y, " max_y: ", level.GRID_HEIGHT * tile_size - tile_size, " vel: ", velocity.y)
+	#print("y: ", global_position.y, " max_y: ", level.GRID_HEIGHT * tile_size - tile_size, " vel: ", velocity.y)
+
+func _check_gold() -> void:
+	var tile := _get_current_tile()
+	level.collect_gold(tile.x, tile.y)
 
 	# Сброс вертикальной скорости при приземлении
 	if is_on_floor() and velocity.y > 0:
@@ -91,8 +96,8 @@ func _on_ladder() -> bool:
 	return _is_ladder_at(_get_feet_tile())
 
 func _clamp_to_level() -> void:
-	var max_x := level.GRID_WIDTH * tile_size - (tile_size * 8)
-	var max_y := level.GRID_HEIGHT * tile_size - (tile_size * 8)
+	var max_x := level.GRID_WIDTH * tile_size - (tile_size)
+	var max_y := level.GRID_HEIGHT * tile_size - (tile_size)
 
 	if global_position.y > max_y:
 		global_position.y = max_y

@@ -21,8 +21,8 @@ GameManager="*uid://dpjw7iw0g0loy"
 
 [display]
 
-window/size/viewport_width=320
-window/size/viewport_height=240
+window/size/viewport_width=512
+window/size/viewport_height=352
 window/size/window_width_override=960
 window/size/window_height_override=720
 window/stretch/mode="viewport"

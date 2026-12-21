@@ -72,6 +72,24 @@ func _load_demo_level() -> void:
 	# Золото
 	set_tile(10, 9, TileType.GOLD)
 	set_tile(22, 7, TileType.GOLD)
+	
+	_count_gold()
+
+func _count_gold() -> void:
+	GameManager.gold_total = 0
+	for y in GRID_HEIGHT:
+		for x in GRID_WIDTH:
+			if grid[y][x] == TileType.GOLD:
+				GameManager.gold_total += 1
+	GameManager.gold_collected = 0
+	GameManager.gold_changed.emit(0, GameManager.gold_total)
+
+func collect_gold(x: int, y: int) -> bool:
+	if get_tile(x, y) != TileType.GOLD:
+		return false
+	set_tile(x, y, TileType.EMPTY)
+	GameManager.collect_gold()
+	return true
 
 func _render_all() -> void:
 	for y in GRID_HEIGHT:
