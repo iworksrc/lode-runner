@@ -7,9 +7,13 @@ extends CharacterBody2D
 @export var tile_size := 16
 
 @onready var level: Level = get_tree().current_scene.get_node("Level")
+@onready var anim: AnimatedSprite2D = $AnimatedSprite2D
 
 var facing := 1
 var is_climbing := false
+
+func _ready() -> void:
+	add_to_group("player")
 
 func _physics_process(delta: float) -> void:
 	var input_x := Input.get_axis("ui_left", "ui_right")
@@ -46,11 +50,13 @@ func _physics_process(delta: float) -> void:
 		is_climbing = false
 
 	move_and_slide()
+	_update_animation()
+	_check_enemy_collision()
 	_check_gold()
 	_clamp_to_level()
 	
-	var tile := _get_current_tile()
-	print("tile: ", tile, " type: ", level.get_tile(tile.x, tile.y), " on_ladder: ", _on_ladder())
+	#var tile := _get_current_tile()
+	#print("tile: ", tile, " type: ", level.get_tile(tile.x, tile.y), " on_ladder: ", _on_ladder())
 
 func _check_gold() -> void:
 	var tile := _get_current_tile()
@@ -71,7 +77,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_dig()
 
 func _dig() -> void:
-	var tile_pos := _get_facing_tile()
+	var tile_pos := _get_dig_tile()
 	if level.dig(tile_pos.x, tile_pos.y):
 		pass  # можно добавить звук
 
@@ -90,6 +96,8 @@ func _get_feet_tile() -> Vector2i:
 	var feet_y := global_position.y + tile_size / 2.0
 	return Vector2i(int(global_position.x / tile_size), int(feet_y / tile_size))
 
+func _get_dig_tile() -> Vector2i:
+	return _get_current_tile() + Vector2i(facing, 1)
 
 func _on_ladder() -> bool:
 	#var tile := _get_current_tile()
@@ -120,3 +128,29 @@ func _die() -> void:
 	GameManager.player_died.emit()
 	# Перезагрузка уровня или респавн
 	get_tree().reload_current_scene()
+
+func _check_enemy_collision() -> void:
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if enemy.is_dead:
+			continue
+		if global_position.distance_to(enemy.global_position) < tile_size * 0.8:
+			# Если игрок падает на врага сверху — враг умирает
+			if velocity.y > 50 and global_position.y < enemy.global_position.y - 4:
+				enemy._die()
+			else:
+				_die()
+
+func _update_animation() -> void:
+	if is_climbing:
+		anim.play("climb")
+	elif velocity.y > 50:
+		anim.play("fall")
+	elif abs(velocity.x) > 1:
+		if facing > 0:
+			anim.flip_h = false
+			anim.play("walk")
+		else:
+			anim.flip_h = facing < 0
+			anim.play("walk")
+	else:
+		anim.play("idle")

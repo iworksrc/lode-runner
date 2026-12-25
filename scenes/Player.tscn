@@ -1,3 +1,29 @@
 [gd_scene format=3 uid="uid://cenojifu1qiq8"]
 
-[node name="Player" type="Node2D" unique_id=709469270]
+[ext_resource type="Script" uid="uid://cxmh56js4fk2e" path="res://scripts/player.gd" id="1_v6fml"]
+[ext_resource type="SpriteFrames" uid="uid://cqoqcpv7npkq5" path="res://resources/player_frames.tres" id="2_v6fml"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rarhs"]
+size = Vector2(14, 14)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_3li8b"]
+size = Vector2(16, 16)
+
+[node name="Player" type="CharacterBody2D" unique_id=1251352400]
+floor_snap_length = 4.0
+script = ExtResource("1_v6fml")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1480078090]
+sprite_frames = ExtResource("2_v6fml")
+animation = &"walk"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=332561400]
+shape = SubResource("RectangleShape2D_rarhs")
+
+[node name="Area2D" type="Area2D" parent="." unique_id=2113086265]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1601422255]
+shape = SubResource("RectangleShape2D_3li8b")

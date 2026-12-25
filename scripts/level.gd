@@ -9,12 +9,27 @@ const GRID_WIDTH := 32
 const GRID_HEIGHT := 22
 const HOLE_DURATION := 6.0
 
+@export var enemy_scene: PackedScene
+@export var enemy_spawns: Array[Vector2i] = []
+
 func _ready() -> void:
 	_count_gold()
 	
-	print("cells used: ", get_used_cells().size())
-	print("visible: ", visible)
-	print("tile_set: ", tile_set)
+	#print("cells used: ", get_used_cells().size())
+	#print("visible: ", visible)
+	#print("tile_set: ", tile_set)
+
+func _spawn_enemies() -> void:
+	var container := get_node_or_null("../Enemies")
+	if container == null:
+		container = Node2D.new()
+		container.name = "Enemies"
+		get_parent().add_child(container)
+	for cell in enemy_spawns:
+		var enemy := enemy_scene.instantiate()
+		var ts: int = tile_set.tile_size.x
+		enemy.position = Vector2(cell.x * ts + ts / 2.0, cell.y * ts + ts / 2.0)
+		container.add_child(enemy)
 
 func get_tile(x: int, y: int) -> int:
 	if x < 0 or x >= GRID_WIDTH or y < 0 or y >= GRID_HEIGHT:
