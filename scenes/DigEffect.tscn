@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://cgi3qfgmeue8a"]
+
+[ext_resource type="SpriteFrames" uid="uid://bdkd20h417sem" path="res://resources/level_frames.tres" id="1_1iogi"]
+
+[node name="DigEffect" type="Node2D" unique_id=430672322]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=719096889]
+sprite_frames = ExtResource("1_1iogi")
+animation = &"dig_brick"

@@ -73,9 +73,9 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_7ndyq")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"dig",
-"speed": 5.0
+"speed": 24.0
 }, {
 "frames": [{
 "duration": 1.0,

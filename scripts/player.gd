@@ -6,11 +6,15 @@ extends CharacterBody2D
 @export var max_fall_speed := 300.0
 @export var tile_size := 16
 
+
 @onready var level: Level = get_tree().current_scene.get_node("Level")
 @onready var anim: AnimatedSprite2D = $AnimatedSprite2D
 
 var facing := 1
+var rope_cooldown := 0.0
 var is_climbing := false
+var is_digging := false
+var is_on_rope := false
 
 func _ready() -> void:
 	add_to_group("player")
@@ -32,6 +36,20 @@ func _physics_process(delta: float) -> void:
 	var on_ladder := _on_ladder()
 	var ladder_above := _is_ladder_at(_get_current_tile() + Vector2i(0, -1))
 	var ladder_below := _is_ladder_at(_get_current_tile() + Vector2i(0, 1))
+	var feet_tile := _get_feet_tile()
+	var on_rope_tile := _is_rope_at(feet_tile)
+	var rope_below := _is_rope_at(feet_tile + Vector2i(0, 1))
+
+	# Вход в состояние висения: падение и касание верёвки
+	if not is_on_rope and velocity.y > 0 and (on_rope_tile or rope_below) and rope_cooldown <= 0.0:
+		is_on_rope = true
+		velocity.y = 0
+
+	# Отпускание верёвки: нажатие вниз
+	if is_on_rope and input_y > 0:
+		is_on_rope = false
+		rope_cooldown = 0.2
+	# Гравитация начнёт действовать в следующем кадре
 
 	# Вход в лазание: на лестнице, или нажимаем вверх и над нами лестница
 	var can_climb := on_ladder or (input_y < 0 and ladder_above) or (input_y > 0 and ladder_below)
@@ -43,6 +61,8 @@ func _physics_process(delta: float) -> void:
 		# На лестнице, но не нажимаем вверх/вниз — стоим на месте
 		velocity.y = 0
 		is_climbing = false
+	elif is_on_rope:
+		velocity.y = 0
 	else:
 		# Гравитация
 		velocity.y += gravity * delta
@@ -57,6 +77,9 @@ func _physics_process(delta: float) -> void:
 	
 	#var tile := _get_current_tile()
 	#print("tile: ", tile, " type: ", level.get_tile(tile.x, tile.y), " on_ladder: ", _on_ladder())
+
+func _is_rope_at(tile: Vector2i) -> bool:
+	return level.get_tile(tile.x, tile.y) == level.TileType.ROPE
 
 func _check_gold() -> void:
 	var tile := _get_current_tile()
@@ -77,9 +100,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		_dig()
 
 func _dig() -> void:
+	if is_digging:
+		return
+	
 	var tile_pos := _get_dig_tile()
-	if level.dig(tile_pos.x, tile_pos.y):
-		pass  # можно добавить звук
+	if level.dig(tile_pos.x, tile_pos.y, facing):
+		is_digging = true
+		anim.flip_h = facing < 0
+		anim.play("dig")
+		# Ждём окончания анимации, затем сбрасываем флаг
+		await anim.animation_finished
+		is_digging = false
+		anim.flip_h = false
+		# можно добавить звук
 
 # --- Вспомогательные функции ---
 
@@ -141,16 +174,26 @@ func _check_enemy_collision() -> void:
 				_die()
 
 func _update_animation() -> void:
+	if is_digging:
+		return
+	var target_anim := ""
+	
 	if is_climbing:
-		anim.play("climb")
+		#anim.play("climb")
+		target_anim = "climb"
 	elif velocity.y > 50:
-		anim.play("fall")
+		#anim.play("fall")
+		target_anim = "fall"
 	elif abs(velocity.x) > 1:
+		target_anim = "walk"
 		if facing > 0:
 			anim.flip_h = false
-			anim.play("walk")
+			#anim.play("walk")
 		else:
 			anim.flip_h = facing < 0
-			anim.play("walk")
+			#anim.play("walk")
 	else:
-		anim.play("idle")
+		target_anim = "idle"
+		#anim.play("idle")
+	if anim.animation != target_anim or not anim.is_playing():
+		anim.play(target_anim)
