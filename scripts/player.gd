@@ -47,8 +47,11 @@ func _physics_process(delta: float) -> void:
 	var rope_left := _is_rope_at(current_tile + Vector2i(-1, 0))
 	var rope_right := _is_rope_at(current_tile + Vector2i(1, 0))
 
-	# Сброс висения, если персонаж больше не на верёвке
-	if is_on_rope and not on_rope and not rope_left and not rope_right:
+	# Сброс висения, если персонаж больше не на верёвке.
+	# Боковые проверки (rope_left/rope_right) участвуют ТОЛЬКО во входе
+	# сбоку (walking_onto_rope ниже). При слазании вбок висение сбрасывается
+	# сразу на первом тайле от верёвки — без запаса в 1 тайл.
+	if is_on_rope and not on_rope:
 		is_on_rope = false
 		
 	# Отпускание верёвки — первым
