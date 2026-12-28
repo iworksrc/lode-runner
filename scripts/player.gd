@@ -22,61 +22,85 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	var input_x := Input.get_axis("ui_left", "ui_right")
 	var input_y := Input.get_axis("ui_up", "ui_down")
-
+	
 	if input_x != 0:
 		facing = sign(input_x)
 
-	# --- Горизонтальное движение ---
+	rope_cooldown = max(0.0, rope_cooldown - delta)
+
 	if input_x != 0:
 		velocity.x = input_x * move_speed
 	else:
 		velocity.x = 0
 
-	# --- Вертикальное движение ---
+	var current_tile := _get_current_tile()
+	#var feet_tile := _get_feet_tile()
+	
 	var on_ladder := _on_ladder()
-	var ladder_above := _is_ladder_at(_get_current_tile() + Vector2i(0, -1))
-	var ladder_below := _is_ladder_at(_get_current_tile() + Vector2i(0, 1))
-	var feet_tile := _get_feet_tile()
-	var on_rope_tile := _is_rope_at(feet_tile)
-	var rope_below := _is_rope_at(feet_tile + Vector2i(0, 1))
+	var ladder_above := _is_ladder_at(current_tile + Vector2i(0, -1))
+	var ladder_below := _is_ladder_at(current_tile + Vector2i(0, 1))
+	
+	
+	var head_tile := _get_head_tile()
+	var on_rope := _is_rope_at(head_tile)
+	#var rope_below := _is_rope_at(feet_tile)
+	var rope_left := _is_rope_at(current_tile + Vector2i(-1, 0))
+	var rope_right := _is_rope_at(current_tile + Vector2i(1, 0))
 
-	# Вход в состояние висения: падение и касание верёвки
-	if not is_on_rope and velocity.y > 0 and (on_rope_tile or rope_below) and rope_cooldown <= 0.0:
-		is_on_rope = true
-		velocity.y = 0
-
-	# Отпускание верёвки: нажатие вниз
+	# Сброс висения, если персонаж больше не на верёвке
+	if is_on_rope and not on_rope and not rope_left and not rope_right:
+		is_on_rope = false
+		
+	# Отпускание верёвки — первым
 	if is_on_rope and input_y > 0:
 		is_on_rope = false
-		rope_cooldown = 0.2
-	# Гравитация начнёт действовать в следующем кадре
+		is_climbing = false
+		rope_cooldown = 0.5
 
-	# Вход в лазание: на лестнице, или нажимаем вверх и над нами лестница
+	# Вход в висение: падение на верёвку или вход сбоку
+	if not is_on_rope and rope_cooldown <= 0.0:
+		var falling_onto_rope := velocity.y > 50.0 and on_rope
+		var walking_onto_rope := (rope_left and input_x < 0) or (rope_right and input_x > 0)
+		if falling_onto_rope or walking_onto_rope:
+			is_on_rope = true
+			velocity.y = 0
+
 	var can_climb := on_ladder or (input_y < 0 and ladder_above) or (input_y > 0 and ladder_below)
 
-	if can_climb and input_y != 0:
+	if is_on_rope:
+		velocity.y = 0
+		is_climbing = false
+	#elif is_on_rope and input_y > 0:
+	#	is_on_rope = false
+	#	is_climbing = false
+	#	rope_cooldown = 0.2
+	elif input_y != 0 and on_ladder:
+		velocity.y = input_y * climb_speed
+		is_climbing = true
+	elif can_climb and input_y != 0:
 		velocity.y = input_y * climb_speed
 		is_climbing = true
 	elif on_ladder and input_y == 0:
-		# На лестнице, но не нажимаем вверх/вниз — стоим на месте
 		velocity.y = 0
 		is_climbing = false
-	elif is_on_rope:
-		velocity.y = 0
 	else:
-		# Гравитация
 		velocity.y += gravity * delta
 		velocity.y = min(velocity.y, max_fall_speed)
 		is_climbing = false
+
+	#print("feet_tile: ", feet_tile,
+	#	  " on_rope: ", on_rope,
+	#	  " rope_left: ", rope_left,
+	#	  " rope_right: ", rope_right,
+	#	  " vel_y: ", velocity.y,
+	#	  " input_x: ", input_x,
+	#	  " cooldown: ", rope_cooldown)
 
 	move_and_slide()
 	_update_animation()
 	_check_enemy_collision()
 	_check_gold()
 	_clamp_to_level()
-	
-	#var tile := _get_current_tile()
-	#print("tile: ", tile, " type: ", level.get_tile(tile.x, tile.y), " on_ladder: ", _on_ladder())
 
 func _is_rope_at(tile: Vector2i) -> bool:
 	return level.get_tile(tile.x, tile.y) == level.TileType.ROPE
@@ -128,6 +152,10 @@ func _get_facing_tile() -> Vector2i:
 func _get_feet_tile() -> Vector2i:
 	var feet_y := global_position.y + tile_size / 2.0
 	return Vector2i(int(global_position.x / tile_size), int(feet_y / tile_size))
+
+func _get_head_tile() -> Vector2i:
+	var head_y := global_position.y - tile_size / 2.0
+	return Vector2i(int(global_position.x / tile_size), int(head_y / tile_size))
 
 func _get_dig_tile() -> Vector2i:
 	return _get_current_tile() + Vector2i(facing, 1)
@@ -185,15 +213,20 @@ func _update_animation() -> void:
 		#anim.play("fall")
 		target_anim = "fall"
 	elif abs(velocity.x) > 1:
-		target_anim = "walk"
+		if is_on_rope:
+			target_anim = "rope_walk"
+		else:
+			target_anim = "walk"
+		
 		if facing > 0:
 			anim.flip_h = false
-			#anim.play("walk")
 		else:
 			anim.flip_h = facing < 0
-			#anim.play("walk")
 	else:
-		target_anim = "idle"
-		#anim.play("idle")
+		if is_on_rope:
+			target_anim = "fall"
+		else:
+			target_anim = "idle"
+
 	if anim.animation != target_anim or not anim.is_playing():
 		anim.play(target_anim)

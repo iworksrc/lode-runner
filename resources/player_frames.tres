@@ -30,6 +30,18 @@ region = Rect2(0, 0, 16, 16)
 atlas = ExtResource("1_2nlxy")
 region = Rect2(16, 0, 16, 16)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_xt3xs"]
+atlas = ExtResource("1_2nlxy")
+region = Rect2(192, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rc2pw"]
+atlas = ExtResource("1_2nlxy")
+region = Rect2(208, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d1xvm"]
+atlas = ExtResource("1_2nlxy")
+region = Rect2(224, 0, 16, 16)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_q8d3b"]
 atlas = ExtResource("1_2nlxy")
 region = Rect2(32, 0, 16, 16)
@@ -92,6 +104,20 @@ animations = [{
 "loop": 1,
 "name": &"idle",
 "speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xt3xs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rc2pw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d1xvm")
+}],
+"loop": 1,
+"name": &"rope_walk",
+"speed": 12.0
 }, {
 "frames": [{
 "duration": 1.0,
