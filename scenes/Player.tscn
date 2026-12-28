@@ -15,9 +15,7 @@ script = ExtResource("1_v6fml")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1480078090]
 sprite_frames = ExtResource("2_v6fml")
-animation = &"rope_walk"
-frame = 2
-frame_progress = 0.98312783
+animation = &"fall"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=332561400]
 shape = SubResource("RectangleShape2D_rarhs")

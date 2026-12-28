@@ -34,22 +34,26 @@ func _physics_process(delta: float) -> void:
 		velocity.x = 0
 
 	var current_tile := _get_current_tile()
-	#var feet_tile := _get_feet_tile()
+	var head_tile := _get_head_tile()
 	
 	var on_ladder := _on_ladder()
 	var ladder_above := _is_ladder_at(current_tile + Vector2i(0, -1))
 	var ladder_below := _is_ladder_at(current_tile + Vector2i(0, 1))
-	
-	
-	var head_tile := _get_head_tile()
+
 	var on_rope := _is_rope_at(head_tile)
-	#var rope_below := _is_rope_at(feet_tile)
 	var rope_left := _is_rope_at(current_tile + Vector2i(-1, 0))
 	var rope_right := _is_rope_at(current_tile + Vector2i(1, 0))
 
 	# Сброс висения, если персонаж больше не на верёвке
-	if is_on_rope and not on_rope and not rope_left and not rope_right:
+	#if is_on_rope and not on_rope and not rope_left and not rope_right:
+	#	is_on_rope = false
+
+	if is_on_rope and _is_on_solid_ground() or _is_hanging_without_rope():
 		is_on_rope = false
+	## Сброс висения, если персонаж встал на твёрдую поверхность
+	#if is_on_rope and _on_solid_ground():
+	#	is_on_rope = false
+	
 		
 	# Отпускание верёвки — первым
 	if is_on_rope and input_y > 0:
@@ -70,10 +74,6 @@ func _physics_process(delta: float) -> void:
 	if is_on_rope:
 		velocity.y = 0
 		is_climbing = false
-	#elif is_on_rope and input_y > 0:
-	#	is_on_rope = false
-	#	is_climbing = false
-	#	rope_cooldown = 0.2
 	elif input_y != 0 and on_ladder:
 		velocity.y = input_y * climb_speed
 		is_climbing = true
@@ -164,6 +164,46 @@ func _on_ladder() -> bool:
 	#var tile := _get_current_tile()
 	#return level.get_tile(tile.x, tile.y) == level.TileType.LADDER
 	return _is_ladder_at(_get_feet_tile())
+	
+
+func _on_solid_ground() -> bool:
+	var feet := _get_feet_tile()
+	var t := level.get_tile(feet.x, feet.y)
+	return t == level.TileType.BRICK or t == level.TileType.STEEL or t == level.TileType.LADDER
+
+func _is_on_solid_ground() -> bool:
+	var feet_tile := _get_feet_tile()
+	var feet_type := level.get_tile(feet_tile.x, feet_tile.y)
+	
+	# Под ногами твёрдая поверхность
+	if feet_type == level.TileType.BRICK \
+		or feet_type == level.TileType.STEEL \
+		or feet_type == level.TileType.LADDER:
+		return true
+	
+	# Игрок в клетке лестницы (текущая клетка)
+	var current_tile := _get_current_tile()
+	if _is_ladder_at(current_tile):
+		return true
+	
+	return false
+	
+func _is_hanging_without_rope() -> bool:
+	var head_tile := _get_head_tile()
+	var feet_tile := _get_feet_tile()
+	
+	# Голова не в верёвке и по бокам её нет
+	var no_rope_at_head := not _is_rope_at(head_tile) \
+		and not _is_rope_at(head_tile + Vector2i(-1, 0)) \
+		and not _is_rope_at(head_tile + Vector2i(1, 0))
+	
+	# Под ногами пустота (не кирпич, не сталь, не лестница)
+	var feet_type := level.get_tile(feet_tile.x, feet_tile.y)
+	var empty_below := feet_type == level.TileType.EMPTY \
+		or feet_type == level.TileType.ROPE \
+		or feet_type == level.TileType.GOLD
+	
+	return no_rope_at_head and empty_below
 
 func _clamp_to_level() -> void:
 	var max_x := level.GRID_WIDTH * tile_size - (tile_size)
@@ -207,10 +247,8 @@ func _update_animation() -> void:
 	var target_anim := ""
 	
 	if is_climbing:
-		#anim.play("climb")
 		target_anim = "climb"
 	elif velocity.y > 50:
-		#anim.play("fall")
 		target_anim = "fall"
 	elif abs(velocity.x) > 1:
 		if is_on_rope:
